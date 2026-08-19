@@ -1,0 +1,35 @@
+# Maven
+target/
+*.class
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Test reports
+test-output/
+reports/
+
+# Screenshots
+screenshots/
+
+# Logs
+*.log
+
+# Cucumber generated reports
+cucumber-report.html
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+
+# Environment / secrets
+.env
