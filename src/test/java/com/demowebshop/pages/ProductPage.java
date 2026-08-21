@@ -2,9 +2,11 @@ package com.demowebshop.pages;
 
 import java.time.Duration;
 
+import org.openqa.selenium.Alert;
 import org.openqa.selenium.By;
-import org.openqa.selenium.NoAlertPresentException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -20,39 +22,78 @@ public class ProductPage {
 
     private By addToCartButton =
             By.cssSelector("input[value='Add to cart']");
+    
+    private By addToWishlistButton =
+            By.cssSelector("input[value='Add to wishlist']");
 
     public void addToCart() {
 
-        wait.until(
+        WebElement button = wait.until(
                 ExpectedConditions.elementToBeClickable(addToCartButton)
-        ).click();
+        );
 
-        handleAlertIfPresent();
-    }
-
-    private void handleAlertIfPresent() {
+        button.click();
 
         try {
 
-            String alertText = driver.switchTo()
-                                     .alert()
-                                     .getText();
+            WebDriverWait alertWait =
+                    new WebDriverWait(driver, Duration.ofSeconds(5));
 
-            driver.switchTo()
-                   .alert()
-                   .accept();
+            Alert alert = alertWait.until(
+                    ExpectedConditions.alertIsPresent()
+            );
 
-            if (alertText.toLowerCase().contains("failed")) {
+            String alertText = alert.getText();
 
-                throw new AssertionError(
-                        "Application failed to add product to cart. Alert: "
-                                + alertText
+            alert.accept();
+
+            throw new AssertionError(
+                    "Add to Cart failed. Application alert: "
+                    + alertText
+            );
+
+        } catch (TimeoutException e) {
+
+            // No alert appeared.
+            // Continue to the next step.
+        }
+    }
+    
+    public void addToWishlist() {
+
+        WebElement button =
+                wait.until(
+                        ExpectedConditions.elementToBeClickable(
+                                addToWishlistButton
+                        )
                 );
-            }
 
-        } catch (NoAlertPresentException e) {
+        button.click();
 
-            // No alert means the operation can continue.
+        try {
+
+            WebDriverWait alertWait =
+                    new WebDriverWait(
+                            driver,
+                            Duration.ofSeconds(5)
+                    );
+
+            Alert alert =
+                    alertWait.until(
+                            ExpectedConditions.alertIsPresent()
+                    );
+
+            String text = alert.getText();
+
+            alert.accept();
+
+            throw new AssertionError(
+                    "Add to Wishlist failed: " + text
+            );
+
+        } catch (TimeoutException e) {
+
+            // No failure alert.
         }
     }
 }
